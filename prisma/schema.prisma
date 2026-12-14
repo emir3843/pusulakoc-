@@ -1,0 +1,564 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 1. KIMLIK, PROFIL & YETKILENDIRME
+model Role {
+  id          String           @id @default(cuid())
+  code        String           @unique // SUPER_ADMIN, ADMIN, MODERATOR, SUPPORT, USER
+  name        String
+  description String?
+  permissions RolePermission[]
+  users       User[]
+  createdAt   DateTime         @default(now())
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  code        String           @unique // e.g. users.manage, posts.moderate, payments.approve
+  description String?
+  roles       RolePermission[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model User {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  username         String    @unique
+  passwordHash     String
+  emailVerifiedAt  DateTime?
+  verifyToken      String?
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  isSuspended      Boolean   @default(false)
+  suspendedUntil   DateTime?
+  roleId           String
+  role             Role      @relation(fields: [roleId], references: [id])
+
+  profile          UserProfile?
+  subscriptions    Subscription[]
+  orders           Order[]
+  payments         Payment[]
+  bankTransfers    BankTransfer[]
+  cryptoTxns       CryptoTransaction[]
+  posts            CommunityPost[]
+  comments         PostComment[]
+  likes            PostLike[]
+  bookmarks        PostBookmark[]
+  following        UserFollow[]        @relation("Follower")
+  followers        UserFollow[]        @relation("Following")
+  userBadges       UserBadge[]
+  sentMessages     Message[]           @relation("MessageSender")
+  conversations    ConversationParticipant[]
+  supportTickets   SupportTicket[]     @relation("TicketOwner")
+  assignedTickets  SupportTicket[]     @relation("TicketStaff")
+  supportMessages  SupportMessage[]
+  notifications    Notification[]
+  reportsFiled     Report[]            @relation("ReportAuthor")
+  activityLogs     ActivityLog[]
+  aiUsages         AiUsage[]
+
+  // Mevcut PusulaKoc YKS modulleri
+  yksProfile       YksStudyProfile?
+  yksTasks         YksTask[]
+  yksMockExams     YksMockExam[]
+  yksStudySessions YksStudySession[]
+  yksTopics        YksTopicProgress[]
+  yksResources     YksResource[]
+  coachMeetings    CoachingMeeting[]   @relation("CoachMeetings")
+  studentMeetings  CoachingMeeting[]   @relation("StudentMeetings")
+  coachingReports  CoachingReport[]
+  yksGameScores    YksGameScore[]
+
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+model UserProfile {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName         String
+  avatarUrl           String?
+  bio                 String?
+  yksRole             String   @default("STUDENT") // STUDENT, COACH, PARENT
+  isProfilePublic     Boolean  @default(true)
+  showBadges          Boolean  @default(true)
+  allowDirectMessages Boolean  @default(true)
+  notifyOnComment     Boolean  @default(true)
+  notifyOnMessage     Boolean  @default(true)
+  notifyOnSupport     Boolean  @default(true)
+  updatedAt           DateTime @updatedAt
+}
+
+// 2. UYELIK & ABONELIK
+model Membership {
+  id             String         @id @default(cuid())
+  code           String         @unique // FREE, PLUS, PREMIUM
+  name           String
+  tagline        String
+  monthlyPrice   Float          @default(0)
+  yearlyPrice    Float          @default(0)
+  aiDailyLimit   Int            @default(5)
+  postDailyLimit Int            @default(5)
+  featuresJson   String         // JSON array of feature strings (editable by admin)
+  isHighlighted  Boolean        @default(false)
+  subscriptions  Subscription[]
+  updatedAt      DateTime       @updatedAt
+}
+
+model Subscription {
+  id           String     @id @default(cuid())
+  userId       String
+  membershipId String
+  status       String     @default("ACTIVE") // ACTIVE, EXPIRED, CANCELLED
+  startsAt     DateTime   @default(now())
+  expiresAt    DateTime?
+  autoRenew    Boolean    @default(false)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  membership   Membership @relation(fields: [membershipId], references: [id])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+// 3. DIJITAL URUNLER, SIPARIS & ODEME
+model Product {
+  id           String      @id @default(cuid())
+  slug         String      @unique
+  name         String
+  description  String
+  category     String      // MEMBERSHIP, AI_CREDITS, TOOL_PACK, CONTENT
+  price        Float
+  currency     String      @default("TRY")
+  membershipCode String?
+  durationDays Int?
+  aiCredits    Int         @default(0)
+  isActive     Boolean     @default(true)
+  orderItems   OrderItem[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model PaymentMethod {
+  id          String    @id @default(cuid())
+  code        String    @unique // CARD, BANK_TRANSFER, CRYPTO
+  name        String
+  description String?
+  isActive    Boolean   @default(true)
+  configJson  String?   // Non-secret display config (e.g. IBAN, supported networks)
+  payments    Payment[]
+}
+
+model Order {
+  id          String      @id @default(cuid())
+  orderNo     String      @unique
+  userId      String
+  totalAmount Float
+  currency    String      @default("TRY")
+  status      String      @default("PENDING") // PENDING, PAID, FAILED, REFUNDED, CANCELLED
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items       OrderItem[]
+  payments    Payment[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int     @default(1)
+  unitPrice Float
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model Payment {
+  id              String             @id @default(cuid())
+  orderId         String
+  userId          String
+  paymentMethodId String
+  amount          Float
+  currency        String             @default("TRY")
+  status          String             @default("PENDING") // PENDING, VERIFYING, SUCCEEDED, FAILED, REFUNDED
+  environment     String             @default("test") // test | live
+  providerRef     String?
+  invoiceNo       String?
+  order           Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  paymentMethod   PaymentMethod      @relation(fields: [paymentMethodId], references: [id])
+  bankTransfer    BankTransfer?
+  cryptoTxn       CryptoTransaction?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+}
+
+model BankTransfer {
+  id            String   @id @default(cuid())
+  paymentId     String   @unique
+  userId        String
+  referenceCode String   @unique
+  iban          String
+  recipientName String
+  receiptUrl    String?
+  senderNote    String?
+  reviewStatus  String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  reviewNote    String?
+  payment       Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model CryptoTransaction {
+  id            String   @id @default(cuid())
+  paymentId     String   @unique
+  userId        String
+  network       String   // TRC20, ERC20, SOL
+  coin          String   // USDT, USDC
+  amountCrypto  String
+  walletAddress String
+  txHash        String?
+  status        String   @default("AWAITING_PAYMENT") // AWAITING_PAYMENT, CONFIRMING, CONFIRMED, FAILED
+  payment       Payment  @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// 4. TOPLULUK, SORU-CEVAP & ROZETLER
+model CommunityPost {
+  id           String         @id @default(cuid())
+  authorId     String
+  title        String
+  content      String
+  category     String         // YKS_STRATEJI, SORU_COZUM, KAYNAK_ONERI, MOTIVASYON, YAPAY_ZEKA
+  postType     String         @default("DISCUSSION") // DISCUSSION, QUESTION
+  imageUrl     String?
+  isSolved     Boolean        @default(false)
+  bestAnswerId String?
+  isPinned     Boolean        @default(false)
+  isHidden     Boolean        @default(false)
+  viewCount    Int            @default(0)
+  author       User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments     PostComment[]
+  likes        PostLike[]
+  bookmarks    PostBookmark[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([category])
+  @@index([createdAt])
+}
+
+model PostComment {
+  id        String        @id @default(cuid())
+  postId    String
+  authorId  String
+  content   String
+  isHidden  Boolean       @default(false)
+  likeCount Int           @default(0)
+  post      CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model PostLike {
+  userId    String
+  postId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post      CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@id([userId, postId])
+}
+
+model PostBookmark {
+  userId    String
+  postId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post      CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@id([userId, postId])
+}
+
+model UserFollow {
+  followerId  String
+  followingId String
+  follower    User     @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@id([followerId, followingId])
+}
+
+model Badge {
+  id          String      @id @default(cuid())
+  code        String      @unique
+  name        String
+  description String
+  icon        String
+  color       String      @default("#38BDF8")
+  userBadges  UserBadge[]
+}
+
+model UserBadge {
+  userId    String
+  badgeId   String
+  awardedAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge     Badge    @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, badgeId])
+}
+
+// 5. OZEL MESAJLASMA & CANLI DESTEK
+model Conversation {
+  id           String                    @id @default(cuid())
+  participants ConversationParticipant[]
+  messages     Message[]
+  updatedAt    DateTime                  @updatedAt
+  createdAt    DateTime                  @default(now())
+}
+
+model ConversationParticipant {
+  conversationId String
+  userId         String
+  isDeleted      Boolean      @default(false)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  senderId       String
+  content        String
+  isRead         Boolean      @default(false)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+}
+
+model SupportTicket {
+  id           String           @id @default(cuid())
+  ticketNo     String           @unique
+  userId       String
+  assignedToId String?
+  category     String           // TEKNIK, ODEME, UYELIK, KOCLUK, DIGER
+  subject      String
+  status       String           @default("OPEN") // OPEN, PENDING, ANSWERED, RESOLVED
+  priority     String           @default("NORMAL") // NORMAL, HIGH, PRIORITY_PREMIUM
+  user         User             @relation("TicketOwner", fields: [userId], references: [id], onDelete: Cascade)
+  assignedTo   User?            @relation("TicketStaff", fields: [assignedToId], references: [id])
+  messages     SupportMessage[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model SupportMessage {
+  id            String        @id @default(cuid())
+  ticketId      String
+  senderId      String
+  content       String
+  attachmentUrl String?
+  isStaff       Boolean       @default(false)
+  ticket        SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender        User          @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  createdAt     DateTime      @default(now())
+}
+
+// 6. BILDIRIMLER, SIKAYETLER, LOGLAR, AI & AYARLAR
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // COMMENT, ANSWER, FOLLOW, MESSAGE, SUPPORT, PAYMENT, SUBSCRIPTION, SYSTEM
+  title     String
+  body      String
+  link      String?
+  isRead    Boolean  @default(false)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  reporterId String
+  targetType String   // POST, COMMENT, USER
+  targetId   String
+  reason     String
+  status     String   @default("OPEN") // OPEN, REVIEWED, DISMISSED, ACTION_TAKEN
+  resolution String?
+  reporter   User     @relation("ReportAuthor", fields: [reporterId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  entity    String?
+  entityId  String?
+  metaJson  String?
+  ipAddress String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+}
+
+model AiUsage {
+  id         String   @id @default(cuid())
+  userId     String
+  tool       String   // STUDY_PLANNER, EXAM_ANALYZER, QUESTION_COACH
+  tokensUsed Int      @default(0)
+  promptHint String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+}
+
+model PlatformSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// 7. MEVCUT PUSULAKOC YKS SISTEMI TABLOLARI
+model YksStudyProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  grade           String   @default("12. Sınıf")
+  field           String   @default("Sayısal")
+  targetGoal      String   @default("İlk 5.000")
+  dailyMinutes    Int      @default(240)
+  weeklyDays      Int      @default(5)
+  levelSummary    String   @default("Orta")
+  onboardingDone  Boolean  @default(false)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedAt       DateTime @updatedAt
+}
+
+model YksTask {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  subject     String
+  examType    String   @default("TYT") // TYT, AYT, YDT
+  durationMin Int      @default(45)
+  priority    String   @default("NORMAL") // LOW, NORMAL, HIGH
+  status      String   @default("PENDING") // PENDING, IN_PROGRESS, DONE, POSTPONED
+  scheduledAt DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+}
+
+model YksMockExam {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  examType  String   @default("TYT")
+  correct   Int
+  wrong     Int
+  empty     Int
+  netScore  Float
+  takenAt   DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model YksStudySession {
+  id          String   @id @default(cuid())
+  userId      String
+  subject     String
+  durationMin Int
+  mode        String   @default("POMODORO") // POMODORO, FREE
+  completedAt DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model YksTopicProgress {
+  id        String   @id @default(cuid())
+  userId    String
+  examType  String
+  subject   String
+  topic     String
+  status    String   @default("NOT_STARTED") // NOT_STARTED, STUDYING, COMPLETED
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedAt DateTime @updatedAt
+}
+
+model YksResource {
+  id         String   @id @default(cuid())
+  userId     String
+  title      String
+  publisher  String
+  category   String   // MEB_KITAP, UC_ADIM, DORT_DORTLUK, DENEME, OZEL
+  subject    String
+  totalPages Int      @default(0)
+  readPages  Int      @default(0)
+  notes      String?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+}
+
+model CoachingMeeting {
+  id          String   @id @default(cuid())
+  coachId     String
+  studentId   String
+  meetingUrl  String?
+  scheduledAt DateTime
+  status      String   @default("SCHEDULED")
+  coach       User     @relation("CoachMeetings", fields: [coachId], references: [id], onDelete: Cascade)
+  student     User     @relation("StudentMeetings", fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model CoachingReport {
+  id         String   @id @default(cuid())
+  studentId  String
+  weekLabel  String
+  summary    String
+  nextSteps  String
+  student    User     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+}
+
+model YksGameScore {
+  id         String   @id @default(cuid())
+  userId     String
+  mode       String   @default("SPRINT") // SPRINT | FLASHCARD
+  score      Int      @default(0)
+  bestStreak Int      @default(0)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@index([score])
+  @@index([bestStreak])
+}
+
+model HciTelemetryEvent {
+  id           String   @id @default(cuid())
+  userId       String?
+  eventType    String   // RULER_TOGGLE | ZERO_CHOICE_START | ZERO_CHOICE_DONE | SPRINT_TELEMETRY | UNDO_ACTION
+  durationMs   Int      @default(0)
+  metadataJson String?
+  createdAt    DateTime @default(now())
+
+  @@index([eventType])
+  @@index([createdAt])
+}

@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #080808;
+  --bg-secondary: #101010;
+  --text-primary: #F2F2F2;
+  --text-secondary: #929292;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+}
+
+@theme inline {
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-primary);
+  --font-sans: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #080808;
+    color: #F2F2F2;
+    font-family: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  body {
+    background-color: #080808;
+    color: #F2F2F2;
+    font-family: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  input[type="checkbox"] {
+    accent-color: #F2F2F2;
+  }
+}
+
+/* Açık (#F2F2F2) zeminli buton ve aktif sekmelerde kesin koyu metin kontrastı */
+button.bg-\[\#F2F2F2\],
+a.bg-\[\#F2F2F2\] {
+  color: #080808 !important;
+}
+
+html[data-text-scale="large"] {
+  font-size: 18px;
+}
+
+html[data-contrast="high"] {
+  --text-secondary: #D4D4D4;
+  --border-subtle: rgba(255, 255, 255, 0.25);
+}
+
+html[data-contrast="high"] .text-\[\#929292\] {
+  color: #D4D4D4;
+}
+
+html[data-reduced-motion="true"] * {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #080808;
+}
+::-webkit-scrollbar-thumb {
+  background: #222222;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #333333;
+}
