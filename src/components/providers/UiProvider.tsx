@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Search, RotateCcw, X } from "lucide-react";
 import { DICT, type Lang } from "@/lib/i18n";
 import { EXTRA_DICT } from "@/lib/i18n-extra";
+import { SitePreloader } from "@/components/layout/SitePreloader";
 
 interface ToastState {
   id: number;
@@ -192,6 +193,7 @@ export function UiProvider({ children }: { children: React.ReactNode }) {
         showToast,
       }}
     >
+      <SitePreloader />
       {children}
 
       {/* Ctrl+K Komut Paleti */}

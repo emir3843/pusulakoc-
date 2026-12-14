@@ -56,6 +56,21 @@ export function HeroSection() {
               {t.hero.ctaCommunity}
             </Link>
           </div>
+
+          <div className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-white/[0.08] pt-6">
+            <div>
+              <p className="font-mono text-xs font-medium text-[#F2F2F2]">D − Y/4</p>
+              <p className="mt-0.5 text-[11px] text-[#929292]">TYT / AYT</p>
+            </div>
+            <div>
+              <p className="font-mono text-xs font-medium text-[#F2F2F2]">3 / Gün</p>
+              <p className="mt-0.5 text-[11px] text-[#929292]">Zero-Choice</p>
+            </div>
+            <div>
+              <p className="font-mono text-xs font-medium text-[#F2F2F2]">TR · EN · DE</p>
+              <p className="mt-0.5 text-[11px] text-[#929292]">HCI / İBE</p>
+            </div>
+          </div>
         </div>
 
         <div className="lg:col-span-6">
