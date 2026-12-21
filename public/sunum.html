@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PusulaKoç — İBE (HCI) Proje Sunumu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080808;
+      --surface: #101010;
+      --surface-2: #151515;
+      --text: #F2F2F2;
+      --muted: #929292;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Üst Akademik Şerit */
+    .topbar {
+      height: 52px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-shrink: 0;
+      background: #080808;
+      z-index: 10;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-pill {
+      border: 1px solid var(--border-strong);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-mini {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-mini.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Sahne */
+    .stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 48px;
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1080px;
+      min-height: 540px;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .kicker {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .kicker-tag {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--text);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      font-size: clamp(30px, 4vw, 46px);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      max-width: 860px;
+    }
+
+    h2 {
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .lead {
+      margin-top: 16px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 720px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .card-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .card p, .card li {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .card li::before {
+      content: "— ";
+      color: var(--text);
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta-row strong {
+      display: block;
+      color: var(--text);
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+
+    .slide-footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .swatch-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .swatch {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 11px;
+    }
+
+    .swatch-box {
+      height: 22px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .team-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .teammate-slot {
+      border: 1px dashed var(--border-strong);
+      background: #0c0c0c;
+    }
+
+    /* Konuşmacı Notları Çekmecesi */
+    .notes-panel {
+      display: none;
+      border-top: 1px solid var(--border-strong);
+      background: #0c0c0c;
+      padding: 14px 28px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #D4D4D4;
+      flex-shrink: 0;
+    }
+
+    .notes-panel.open {
+      display: block;
+    }
+
+    .notes-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Alt Kontrol Barı */
+    .bottombar {
+      height: 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-shrink: 0;
+      background: #080808;
+    }
+
+    .progress-track {
+      flex: 1;
+      max-width: 320px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 0 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--text);
+      transition: width 0.25s ease;
+    }
+
+    .nav-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Yazdırma / PDF Desteği */
+    @media print {
+      body {
+        overflow: visible;
+        height: auto;
+        width: auto;
+        background: #080808;
+      }
+      .topbar, .bottombar, .notes-panel {
+        display: none !important;
+      }
+      .stage {
+        display: block;
+        padding: 0;
+      }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        min-height: 100vh;
+        padding: 48px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .stage { padding: 20px; overflow-y: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="logo-pill">PUSULAKOÇ</span>
+      <span>İnsan Bilgisayar Etkileşimi (HCI) · Dönem Projesi Sunumu</span>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn-mini active" id="btnNotes" onclick="toggleNotes()">Konuşmacı Notu (N)</button>
+      <button type="button" class="btn-mini" onclick="toggleFullscreen()">Tam Ekran (F)</button>
+      <button type="button" class="btn-mini" onclick="window.print()">PDF Kaydet</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- SLAYT 1 -->
+    <section class="slide active" data-time="0:00 – 0:30" data-note="Giriş: Merhaba hocam ve arkadaşlar. Bugün size yalnızca bir YKS çalışma sitesi olarak değil, yüksek stresli sınav hazırlığında bilişsel yükü yöneten bir İnsan Bilgisayar Etkileşimi vaka çalışması olarak geliştirdiğimiz PusulaKoç platformunu tanıtacağız. Ben ilk 5 dakikalık giriş ve tasarım temellerini anlatacağım, ardından sözü ekip arkadaşlarıma bırakacağım.">
+      <div>
+        <div class="kicker">
+          <span>Bölüm 01 · Giriş</span>
+          <span class="kicker-tag">İnsan Bilgisayar Etkileşimi (İBE / HCI)</span>
+        </div>
+        <h1>PusulaKoç: Yüksek Stresli Sınav Hazırlığında Bilişsel Yük Yönetimi ve Uyarlanabilir Arayüz</h1>
+        <p class="lead">
+          Öğrenci, koç ve veli rollerini tek çatı altında birleştiren; odak ergonomisi, erişilebilirlik ve canlı etkileşim telemetrisi üzerine kurulu çalışma ve topluluk platformu.
+        </p>
+
+        <div class="meta-row">
+          <div>
+            <strong>Ders</strong>
+            İnsan Bilgisayar Etkileşimi
+          </div>
+          <div>
+            <strong>Sunum Ekibi (15 Dk)</strong>
+            1. Konuşmacı: Intro &amp; İBE Tasarım (5 dk) · 2. &amp; 3. Konuşmacı: Modüller &amp; Demo (10 dk)
+          </div>
+          <div>
+            <strong>Canlı Sistem</strong>
+            pusulakoc-production.up.railway.app
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>PusulaKoç Akademik Sunum · 2026</span>
+        <span>Slayt 01 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 2 -->
+    <section class="slide" data-time="0:30 – 1:05" data-note="Sunum planımızı 3 ana parçaya böldük. İlk 5 dakikada ben problemi, kuramsal İBE yaklaşımımızı, tasarım dilimizi ve erişilebilirlik altyapısını aktaracağım. Ardından ikinci arkadaşımız çalışma merkezi ve oyunlaştırmayı, üçüncü arkadaşımız ise telemetri laboratuvarı, yönetim paneli ve canlı demoyu gösterecek.">
+      <div>
+        <div class="kicker">
+          <span>Bölüm 01 · Yol Haritası</span>
+          <span class="kicker-tag">15 Dakikalık Ekip Dağılımı</span>
+        </div>
+        <h2>Sunum Akışı ve Görev Paylaşımı</h2>
+        <p class="lead">Her ekip üyesi sistemin farklı bir İBE ve mühendislik katmanını aktarır.</p>
+
+        <div class="grid-3">
+          <div class="card" style="border-color: var(--border-strong);">
+            <span class="team-badge">Şu An · 00:00 – 05:00</span>
+            <h3>1. Konuşmacı (Intro)</h3>
+            <ul>
+              <li>Problem ve Bilişsel Yük</li>
+              <li>Görsel Ergonomi &amp; Tipografi</li>
+              <li>Hick &amp; Fitts Yasaları</li>
+              <li>Erişilebilirlik (TR/EN/DE &amp; Aa)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="team-badge">Sıradaki · 05:00 – 10:00</span>
+            <h3>2. Konuşmacı (Arkadaş 1)</h3>
+            <ul>
+              <li>5 Adımlı Tanıma Sihirbazı</li>
+              <li>Zero-Choice &amp; Pomodoro</li>
+              <li>Net Analizi &amp; Simülatör</li>
+              <li>Topluluk &amp; Soru Oyunları</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="team-badge">Final · 10:00 – 15:00</span>
+            <h3>3. Konuşmacı (Arkadaş 2)</h3>
+            <ul>
+              <li>İlk Şık Sadakati Telemetrisi</li>
+              <li>Koç/Veli &amp; Yapay Zekâ Kotası</li>
+              <li>7 Sekmeli Yönetim Konsolu</li>
+              <li>Canlı İBE Laboratuvarı Demosu</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Bölüm 01 · Ekip Koordinasyonu</span>
+        <span>Slayt 02 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 3 -->
+    <section class="slide" data-time="1:05 – 1:45" data-note="Peki neden böyle bir arayüze ihtiyaç duyduk? Mevcut YKS ve eğitim platformlarını incelediğimizde 3 büyük İBE sorunu gördük: Aşırı görsel gürültü öğrencinin dikkatini bölüyor, çok fazla seçenek karar yorgunluğuna yol açıyor ve sistemler öğrencinin o anki yorgunluğunu ölçmeden pasif liste tutuyor.">
+      <div>
+        <div class="kicker">
+          <span>Bölüm 01 · Problem Tanımı</span>
+          <span class="kicker-tag">Literatür &amp; Alan Gözlemi</span>
+        </div>
+        <h2>Mevcut Eğitim Platformlarında Bilişsel Aşırı Yüklenme</h2>
+        <p class="lead">Sınav kaygısı altındaki kullanıcıya karmaşık bir arayüz sunmak, öğrenme kapasitesini doğrudan düşürür.</p>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-num">PROBLEM 01</span>
+            <h3>Görsel Gürültü (Extraneous Load)</h3>
+            <p>Parlak gradyanlar, açılır reklamlar, animasyonlu rozet yağmuru ve gereksiz kartlar çalışma belleğini tüketir.</p>
+          </div>
+          <div class="card">
+            <span class="card-num">PROBLEM 02</span>
+            <h3>Karar Yorgunluğu (Choice Overload)</h3>
+            <p>Onlarca ders, test ve menü arasında kalan öğrenci "bugün hangisinden başlasam?" diyerek görevi erteler.</p>
+          </div>
+          <div class="card">
+            <span class="card-num">PROBLEM 03</span>
+            <h3>Pasif Takip Körlüğü</h3>
+            <p>Klasik sistemler sadece doğru/yanlış sayısını kaydeder; kullanıcının tereddüt süresini ve dikkat kaybını ölçmez.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Sweller Bilişsel Yük Kuramı (Cognitive Load Theory)</span>
+        <span>Slayt 03 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 4 -->
+    <section class="slide" data-time="1:45 – 2:25" data-note="Bu problemleri çözmek için ilk adımı görsel ergonomide attık. Uzun saatler ekrana bakan bir öğrenci için saf siyah yerine göz yorgunluğunu azaltan #080808 soft-black zemin, Google Sans tipografi ve düşük kontrastlı ince sınırlar kullandık. Her öğenin ekranda bir amacı var; dekorasyon için tek bir kutu bile eklemedik.">
+      <div>
+        <div class="kicker">
+          <span>Bölüm 01 · Tasarım Dili</span>
+          <span class="kicker-tag">Görsel Ergonomi &amp; Minimalizm</span>
+        </div>
+        <h2>Soft-Black Renk Paleti ve Tipografik Hiyerarşi</h2>
+        <p class="lead">Göz yorgunluğunu azaltan kontrollü kontrast ve dikkat dağıtmayan arayüz mimarisi.</p>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="card-num">RENK SİSTEMİ</span>
+            <h3>Kısıtlı &amp; Tutarlı Palet</h3>
+            <p>Göz kamaşmasını önlemek için saf beyaz/siyah yerine yumuşatılmış tonlar tercih edildi.</p>
+            <div class="swatch-row">
+              <div class="swatch">
+                <div class="swatch-box" style="background:#080808;"></div>
+                <strong>#080808</strong>
+                <span>Ana Zemin</span>
+              </div>
+              <div class="swatch">
+                <div class="swatch-box" style="background:#101010;"></div>
+                <strong>#101010</strong>
+                <span>Yüzey</span>
+              </div>
+              <div class="swatch">
+                <div class="swatch-box" style="background:#F2F2F2;"></div>
+                <strong>#F2F2F2</strong>
+                <span>Birincil</span>
+              </div>
+              <div class="swatch">
+                <div class="swatch-box" style="background:#929292;"></div>
+                <strong>#929292</strong>
+                <span>İkincil</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="card-num">TİPOGRAFİ &amp; YERLEŞİM</span>
+            <h3>Google Sans &amp; Sıfır Süsleme</h3>
+            <ul>
+              <li>Tüm sistemde tek tipografi ailesi: Google Sans</li>
+              <li>Okunabilir satır uzunluğu ve dengeli boşluklar</li>
+              <li>Gereksiz gölge, neon parlama ve karmaşa yok</li>
+              <li>Özelleştirilebilir kurumsal logo alanı</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Tasarım Sistemi · Soft-Black &amp; Google Sans</span>
+        <span>Slayt 04 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 5 -->
+    <section class="slide" data-time="2:25 – 3:05" data-note="Tasarımı sadece güzel görünmesi için değil, klasik İBE yasalarına dayanarak kurguladık. Hick Yasası gereği öğrenciye günde en fazla 3 odak görevi veriyoruz ve Tek Görev Modu ile tüm menüleri gizleyebiliyoruz. Fitts Yasası ve klavye verimliliği için ise Ctrl+K Komut Paleti ve soru oyunlarında 1-4 tuşlarıyla hızlı yanıt desteği ekledik.">
+      <div>
+        <div class="kicker">
+          <span>Bölüm 01 · Kuramsal Temel</span>
+          <span class="kicker-tag">Hick Yasası · Fitts Yasası · Nielsen</span>
+        </div>
+        <h2>İBE Yasalarının Arayüze Doğrudan Uygulanması</h2>
+        <p class="lead">Karar süresini kısaltan ve hata kurtarmayı garanti altına alan etkileşim ilkeleri.</p>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-num">HICK YASASI</span>
+            <h3>Zero-Choice (Tek Görev) Modu</h3>
+            <p>Seçenek sayısı arttıkça tepki süresi logaritmik artar. Tek tuşla tüm panel gizlenir; sadece sıradaki tek görev ve 25:00 sayaç kalır.</p>
+          </div>
+          <div class="card">
+            <span class="card-num">FITTS &amp; VERİMLİLİK</span>
+            <h3>⌘K Komut Paleti &amp; Kısayollar</h3>
+            <p>Uzman kullanıcılar (power-users) fareye uzanmadan Ctrl+K ile tüm sayfa, dil ve odak modlarına anında ulaşır.</p>
+          </div>
+          <div class="card">
+            <span class="card-num">NİELSEN HEURİSTİK #3 &amp; #5</span>
+            <h3>Anlık Geri Al (Undo Toast)</h3>
+            <p>Yanlışlıkla silinen görevler modal uyarısıyla kesintiye uğratılmaz; 6 saniyelik "Geri Al" çubuğuyla tek tıkta kurtarılır.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Temel İBE Prensipleri · Kullanıcı Kontrolü</span>
+        <span>Slayt 05 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 6 -->
+    <section class="slide" data-time="3:05 – 3:45" data-note="Kapsayıcı tasarım dersimizin en kritik başlıklarından biri. Üst bardaki Aa menüsünden kullanıcı yazı ölçeğini büyütebiliyor, yüksek kontrastı açabiliyor, hareketi azaltabiliyor ve özellikle paragraf sorularında satır kaçırmayı önleyen Okuma Cetvelini (Reading Ruler) aktif edebiliyor. Ayrıca tüm sistem tek tuşla Türkçe, İngilizce ve Almanca arasında geçiş yapıyor.">
+      <div>
+        <div class="kicker">
+          <span>Bölüm 01 · Kapsayıcı Tasarım</span>
+          <span class="kicker-tag">WCAG · Erişilebilirlik · Çok Dillilik</span>
+        </div>
+        <h2>Erişilebilirlik (Aa) ve Tek Tuşla Çok Dilli Altyapı</h2>
+        <p class="lead">Farklı okuma ihtiyaçlarına ve uluslararası erişime anında uyum sağlayan küresel kontroller.</p>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="card-num">Aa ERİŞİLEBİLİRLİK MENÜSÜ</span>
+            <h3>Okuma Cetveli &amp; Odak Kontrolleri</h3>
+            <ul>
+              <li>Okuma Cetveli (Reading Ruler): İmlecin olduğu satırı aydınlatır, disleksi ve dikkat dağınıklığında göz kaymasını önler</li>
+              <li>Büyük Yazı Ölçeği &amp; Yüksek Kontrast Modu</li>
+              <li>Hareketi Azalt (Reduced Motion) tercihi</li>
+              <li>Odak (Zen) Modu ile yan menüleri gizleme</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="card-num">KÜRESEL DİL DESTEĞİ</span>
+            <h3>Tek Tuşla TR / EN / DE Geçişi</h3>
+            <ul>
+              <li>Sayfa yenilemeden anlık arayüz dili değişimi</li>
+              <li>Ana sayfa, ödeme, topluluk, panel, auth ve admin kapsamı</li>
+              <li>Veritabanı ürün ve rozet verilerinin yerelleştirilmesi</li>
+              <li>Tercihin tarayıcıda kalıcı olarak saklanması</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Universal Design · Herkes İçin Erişilebilirlik</span>
+        <span>Slayt 06 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 7 -->
+    <section class="slide" data-time="3:45 – 4:25" data-note="Sistem sadece statik bir prototip değil; Next.js, TypeScript ve Prisma ORM üzerinde gerçek veritabanıyla çalışan 42 rotalı tam kapsamlı bir web uygulaması. Öğrenci, Koç ve Veli olmak üzere üç farklı rolü tek veri modelinde buluşturuyor ve her rol kendi ihtiyacına göre filtrelenmiş bir arayüz görüyor.">
+      <div>
+        <div class="kicker">
+          <span>Bölüm 01 · Sistem Mimarisi</span>
+          <span class="kicker-tag">Full-Stack · 42 Rota · Gerçek Veritabanı</span>
+        </div>
+        <h2>Çok Rollü Ekosistem ve Teknik Altyapı</h2>
+        <p class="lead">Statik bir arayüz yerine uçtan uca veritabanı bağlantılı gerçek ürün mimarisi.</p>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-num">ROL 01 · ÖĞRENCİ</span>
+            <h3>Çalışma Merkezi</h3>
+            <p>5 adımlı tanıma sihirbazı, görev planı, D − Y/4 deneme analizi, Pomodoro ve TYT Net Simülatörü.</p>
+          </div>
+          <div class="card">
+            <span class="card-num">ROL 02 · KOÇ &amp; VELİ</span>
+            <h3>Takip &amp; Raporlama</h3>
+            <p>Koç öğrencilere görev atayıp haftalık rapor yazar; veli gelişim grafiklerini sadeleştirilmiş ekrandan izler.</p>
+          </div>
+          <div class="card">
+            <span class="card-num">TEKNİK YIĞIN</span>
+            <h3>Modern Web Mimarisi</h3>
+            <p>Next.js App Router, TypeScript, Tailwind CSS, Prisma ORM (SQLite) ve JWT tabanlı RBAC yetkilendirme.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Mimari · Next.js + Prisma + RBAC</span>
+        <span>Slayt 07 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 8 -->
+    <section class="slide" data-time="4:25 – 4:50" data-note="Intro bölümünü bitirirken projemizin akademik olarak en özgün yanına değinmek istiyorum: Biz sadece görevleri kaydetmiyoruz, soru çözümü sırasında kullanıcının ilk şıkka sadakatini ve şık değiştirme tereddütünü milisaniye bazında ölçüp veritabanına yazıyoruz. Birazdan arkadaşlarımız bunun canlı demosunu ve admin laboratuvarını gösterecek.">
+      <div>
+        <div class="kicker">
+          <span>Bölüm 01 · İnovasyon Köprüsü</span>
+          <span class="kicker-tag">Bilişsel Telemetri</span>
+        </div>
+        <h2>Pasif Takip Yerine Bilişsel Karar Ölçümü</h2>
+        <p class="lead">Öğrencinin kendi içgüdüsünü sabote ettiği anları yakalayan etkileşim telemetrisi.</p>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="card-num">DAVRANIŞSAL ÖLÇÜM</span>
+            <h3>İlk Şık Sadakati &amp; Tereddüt Analizi</h3>
+            <ul>
+              <li>Her soruda ilk seçilen şık vs. onaylanan son şık kaydı</li>
+              <li>Karar gecikme süresi (ms) ölçümü</li>
+              <li>Şık değiştirme yüzünden kaybedilen/kazanılan net hesabı</li>
+            </ul>
+          </div>
+          <div class="card">
+            <span class="card-num">AKADEMİK DOĞRULAMA</span>
+            <h3>Canlı İBE Laboratuvarı (/admin)</h3>
+            <ul>
+              <li>Okuma Cetveli, Zero-Choice ve Sprint olayları anlık loglanır</li>
+              <li>Yönetim panelinde gerçek kullanım metrikleri izlenir</li>
+              <li>Tasarım kararları ampirik veriyle doğrulanır</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Cognitive Cockpit v2 · Ölçülebilir İBE</span>
+        <span>Slayt 08 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 9 -->
+    <section class="slide" data-time="4:50 – 5:00" data-note="Böylece giriş, tasarım felsefesi ve İBE prensiplerimizi özetlemiş oldum. Şimdi sistemin çalışma merkezi modüllerini ve oyunlaştırma yapısını aktarmak üzere sözü arkadaşıma bırakıyorum. Teşekkür ederim.">
+      <div>
+        <div class="kicker">
+          <span>Bölüm 01 · Kapanış ve Devir</span>
+          <span class="kicker-tag">05:00 · Söz Devri</span>
+        </div>
+        <h2>Tasarım Temelleri Tamamlandı — Şimdi Sistemin İşleyişi</h2>
+        <p class="lead">
+          Görsel ergonomi, Hick/Fitts yasaları ve erişilebilirlik katmanının üzerine kurduğumuz aktif modülleri incelemek üzere sözü ekip arkadaşıma bırakıyorum.
+        </p>
+
+        <div class="grid-2">
+          <div class="card">
+            <span class="card-num">ÖZET</span>
+            <h3>Bu Bölümde Neler Gördük?</h3>
+            <ul>
+              <li>Bilişsel aşırı yüklenmeyi azaltan soft-black arayüz</li>
+              <li>Hick &amp; Fitts yasalarıyla uyumlu Zero-Choice ve ⌘K</li>
+              <li>Reading Ruler ve TR/EN/DE kapsayıcı erişilebilirlik</li>
+            </ul>
+          </div>
+          <div class="card teammate-slot">
+            <span class="card-num">SIRADAKİ BÖLÜM</span>
+            <h3>Konuşmacı 2 Devralıyor →</h3>
+            <p>YKS Çalışma Merkezi, 5 Adımlı Sihirbaz, Net Simülatörü, Topluluk ve 60 Sn Sprint modülleri.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Bölüm 01 Sonu · Intro (5 Dk)</span>
+        <span>Slayt 09 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 10 (ARKADAŞ 1 ŞABLON) -->
+    <section class="slide" data-time="Arkadaş 1 · 5 Dk" data-note="Bu slayt ikinci konuşmacı (arkadaşın) için hazır şablon slayttır. Kendi anlatacağı alt başlıkları ve canlı göstereceği ekranları buradan özetleyebilir.">
+      <div>
+        <div class="kicker">
+          <span>Bölüm 02 · Ekip Üyesi Alanı</span>
+          <span class="kicker-tag">Konuşmacı 2 Şablonu</span>
+        </div>
+        <h2>YKS Çalışma Merkezi, Simülatör ve Topluluk</h2>
+        <p class="lead">[Arkadaşın buraya kendi bölüm özetini veya konuşma başlıklarını ekleyebilir.]</p>
+
+        <div class="grid-2">
+          <div class="card teammate-slot">
+            <span class="card-num">MODÜL 01</span>
+            <h3>5 Adımlı Sihirbaz &amp; Görev Planlama</h3>
+            <ul>
+              <li>Öğrenci profiline göre otomatik 7 günlük plan</li>
+              <li>Deneme sonuçları (D − Y/4) ve SVG gelişim grafiği</li>
+              <li>Etkileşimli TYT Net &amp; Puan Simülatörü</li>
+            </ul>
+          </div>
+          <div class="card teammate-slot">
+            <span class="card-num">MODÜL 02</span>
+            <h3>Soru Oyunları &amp; Topluluk</h3>
+            <ul>
+              <li>60 Sn YKS Sprint, Kavram Kartları ve Liderlik Tablosu</li>
+              <li>Yanlış yapılan konuyu tek tıkla görev planına ekleme</li>
+              <li>Soru-Cevap topluluğu, En İyi Cevap seçimi ve rozetler</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Bölüm 02 · Düzenlenebilir Ekip Slaytı</span>
+        <span>Slayt 10 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 11 (ARKADAŞ 2 ŞABLON) -->
+    <section class="slide" data-time="Arkadaş 2 · 5 Dk" data-note="Bu slayt üçüncü konuşmacı (arkadaşın) için hazır şablon slayttır. Yönetim konsolunu, ödeme/destek akışını ve canlı İBE telemetri laboratuvarını buradan sunabilir.">
+      <div>
+        <div class="kicker">
+          <span>Bölüm 03 · Ekip Üyesi Alanı</span>
+          <span class="kicker-tag">Konuşmacı 3 Şablonu</span>
+        </div>
+        <h2>Yönetim Konsolu, Telemetri Laboratuvarı ve Canlı Demo</h2>
+        <p class="lead">[Arkadaşın buraya kendi bölüm özetini ve canlı demo akışını ekleyebilir.]</p>
+
+        <div class="grid-2">
+          <div class="card teammate-slot">
+            <span class="card-num">BACKEND &amp; OPERASYON</span>
+            <h3>7 Sekmeli Yönetim Merkezi (/admin)</h3>
+            <ul>
+              <li>Kullanıcı, Rol (RBAC), Rozet ve Üyelik limit yönetimi</li>
+              <li>Sipariş, Havale/EFT onay kuyruğu ve Canlı Destek</li>
+              <li>Güvenlik ve sistem aktivite logları</li>
+            </ul>
+          </div>
+          <div class="card teammate-slot">
+            <span class="card-num">CANLI DEMO AKIŞI</span>
+            <h3>Jüri İçin 1 Dakikalık Kanıt</h3>
+            <ul>
+              <li>Aa → Okuma Cetveli aç → Zero-Choice başlat</li>
+              <li>60 Sn Sprint’te şık değiştir → Sadakat raporunu gör</li>
+              <li>/admin İBE Laboratuvarında canlı veriyi doğrula</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Bölüm 03 · Düzenlenebilir Ekip Slaytı</span>
+        <span>Slayt 11 / 12</span>
+      </div>
+    </section>
+
+    <!-- SLAYT 12 (KAPANIŞ) -->
+    <section class="slide" data-time="Kapanış" data-note="Ekip sunumu bittiğinde hoca ve jüri üyelerinden gelecek soruları yanıtlamak için kapanış slaytı.">
+      <div>
+        <div class="kicker">
+          <span>Kapanış</span>
+          <span class="kicker-tag">Soru &amp; Cevap</span>
+        </div>
+        <h1>Dinlediğiniz İçin Teşekkür Ederiz.</h1>
+        <p class="lead">
+          Sorularınızı, değerlendirmelerinizi ve İBE / UX önerilerinizi almaktan memnuniyet duyarız.
+        </p>
+
+        <div class="meta-row">
+          <div>
+            <strong>Canlı Uygulama</strong>
+            pusulakoc-production.up.railway.app
+          </div>
+          <div>
+            <strong>Kaynak Kod</strong>
+            github.com/emir3843/pusulakoc-
+          </div>
+          <div>
+            <strong>Ekip Üyeleri</strong>
+            [İsim 1] · [İsim 2] · [İsim 3]
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>PusulaKoç · İnsan Bilgisayar Etkileşimi Projesi</span>
+        <span>Slayt 12 / 12</span>
+      </div>
+    </section>
+  </main>
+
+  <section class="notes-panel open" id="notesPanel">
+    <div class="notes-label">Konuşmacı Notu · <span id="noteTime">0:00 – 0:30</span></div>
+    <p id="noteText"></p>
+  </section>
+
+  <footer class="bottombar">
+    <span id="slideCounter">Slayt 1 / 12</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width: 8.33%;"></div>
+    </div>
+    <div class="nav-btns">
+      <button type="button" class="btn-mini" onclick="prevSlide()">← Önceki</button>
+      <button type="button" class="btn-mini" onclick="nextSlide()">Sonraki →</button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const noteText = document.getElementById("noteText");
+    const noteTime = document.getElementById("noteTime");
+    const slideCounter = document.getElementById("slideCounter");
+    const progressFill = document.getElementById("progressFill");
+    const notesPanel = document.getElementById("notesPanel");
+    const btnNotes = document.getElementById("btnNotes");
+
+    let idx = 0;
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+      const curr = slides[idx];
+      noteText.textContent = curr.dataset.note || "";
+      noteTime.textContent = curr.dataset.time || "";
+      slideCounter.textContent = `Slayt ${idx + 1} / ${slides.length}`;
+      progressFill.style.width = `${((idx + 1) / slides.length) * 100}%`;
+    }
+
+    function nextSlide() {
+      if (idx < slides.length - 1) {
+        idx++;
+        render();
+      }
+    }
+
+    function prevSlide() {
+      if (idx > 0) {
+        idx--;
+        render();
+      }
+    }
+
+    function toggleNotes() {
+      notesPanel.classList.toggle("open");
+      btnNotes.classList.toggle("active");
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key.toLowerCase() === "n") {
+        toggleNotes();
+      } else if (e.key.toLowerCase() === "f") {
+        toggleFullscreen();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
